@@ -7,6 +7,11 @@ struct Picture {
     int H;                              // height of the picture in use
 };
 
+
+void setPixel(int x, int y, int r, int g, int b);
+void drawRect(int x, int y, int w, int h, int r, int g, int b);
+void clearPicture();
+void drawBoard();
 /*
 
 display() in helper.h shows a Picture in the window. Everything you want on the

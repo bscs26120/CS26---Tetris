@@ -5,13 +5,62 @@ using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
-int main() {
-    img.W = 300;
-    img.H = 600;
+const int ROWS=20;
+const int COLS=10;
+const int CELL_SIZE=30;
+void setPixel(int x, int y, int r, int g, int b) {
+    if (x < 0 || x >= img.W || y < 0 || y >= img.H) 
+    return;
+    img.pic[y][x][0] = r;
+    img.pic[y][x][1] = g;
+    img.pic[y][x][2] = b;
+}
+void drawRect(int x, int y, int w, int h, int r, int g, int b) {
+    
+    int row=y;
+    while(row<y+h ) {
+        int col=x;
+        while(col<x+w) {
+            setPixel(col,row,r,g,b);
+            col++;
+        }
+        row++;
+    }
+}
+void drawBoard(){
+   int row=0;
+   while(row<ROWS) {
+        int col=0;
+        while(col < COLS) {
+            int x=col*CELL_SIZE;
+            int y=row*CELL_SIZE;
+               
+            drawRect(x,y,CELL_SIZE,CELL_SIZE,80,80,80);
+            col++;
+        }
+        row++;
+    }
 
+}
+void clearPicture()
+{
+    drawRect(0, 0, img.W, img.H, 0, 0, 0);
+}
+
+    
+
+int main() {
+    img.W = COLS * CELL_SIZE;
+    img.H = ROWS * CELL_SIZE;
+    clearPicture();
+    drawBoard();
+    
     cout << "Q: quit\n";
 
     while (display(img, 60)) {
+         clearPicture();
+         drawBoard();
+
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
