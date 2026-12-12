@@ -1,3 +1,4 @@
+// ROLLNO:BSCS26120
 #ifndef PICTURE_H
 #define PICTURE_H
 
