@@ -1,5 +1,4 @@
 
-
 // ROLLNO:BSCS26120
 
 #include "picture.h"
@@ -197,7 +196,7 @@ int main()
     cout << "Left mouse click: A\n";
     cout << "Right mouse click: D\n";
     cout << "SPEED UP: S\n";
-    cout << "Rotate in 180: L\n";
+    
     cout << "Rotate in 270: R\n";
     cout << "Q: quit\n";
 
@@ -217,7 +216,7 @@ int main()
 
         if (is_key_pressed('D') || is_key_pressed('d'))
         {
-            if (pieceX < (COLS - 4) * CELL_SIZE)
+            if (pieceX < (COLS - 3) * CELL_SIZE)
                 pieceX += CELL_SIZE;
         }
 
@@ -226,11 +225,7 @@ int main()
             pieceY = pieceY + CELL_SIZE;
         }
 
-        if (is_key_pressed('L') || is_key_pressed('l'))
-        {
-            rotateshape(shapes[currentShape], 4, 4);
-            rotateshape(shapes[currentShape], 4, 4);
-        }
+       
 
         if (is_key_pressed('R') || is_key_pressed('r'))
         {
@@ -247,7 +242,7 @@ int main()
             firstFrame = false;
         }
 
-        if (currentTime - lastFallTime >= 0.5)
+        if (currentTime - lastFallTime >= 0.8)
         {
             int nextY = pieceY + CELL_SIZE;
             bool canMove = true;
@@ -265,10 +260,7 @@ int main()
                         int boardRow = nextY / CELL_SIZE + row;
                         int boardCol = pieceX / CELL_SIZE + col;
 
-                        if (boardRow >= ROWS || boardCol >= COLS ||
-                            (boardRow >= 0 && boardRow < ROWS &&
-                             boardCol >= 0 && boardCol < COLS &&
-                             board[boardRow][boardCol] != 0))
+                        if (boardRow >= ROWS || boardCol >= COLS || (boardRow >= 0 && boardRow < ROWS &&  boardCol >= 0 && boardCol < COLS &&  board[boardRow][boardCol] != 0))
                         {
                             canMove = false;
                         }
@@ -323,15 +315,7 @@ int main()
 
                     int color = board[row][col] - 1;
 
-                    drawRect(
-                        col * CELL_SIZE,
-                        row * CELL_SIZE,
-                        CELL_SIZE - 1,
-                        CELL_SIZE - 1,
-                        colors[color][0],
-                        colors[color][1],
-                        colors[color][2]
-                    );
+                    drawRect( col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1, colors[color][0], colors[color][1], colors[color][2] );
                 }
 
                 col++;
@@ -350,16 +334,7 @@ int main()
             {255,0,0}
         };
 
-        drawShape(
-            shapes[currentShape],
-            4,
-            4,
-            pieceX,
-            pieceY,
-            colors[currentShape][0],
-            colors[currentShape][1],
-            colors[currentShape][2]
-        );
+        drawShape( shapes[currentShape], 4, 4, pieceX, pieceY, colors[currentShape][0], colors[currentShape][1], colors[currentShape][2] );
     }
 
     if (gameOver)
