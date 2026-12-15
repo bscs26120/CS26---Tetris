@@ -956,11 +956,11 @@ void hardDrop()
 void menu()
 {
     cout << "\n===== TETRIS =====\n";
-    cout << "LEFT ARROW  = Move Left\n";
-    cout << "RIGHT ARROW = Move Right\n";
-    cout << "DOWN ARROW  = Move Down\n";
-    cout << "UP ARROW    = Rotate\n";
-    cout << "SPACE       = Hard Drop\n";
+    cout << "LEFT ARROW  = Move Left or A \n";
+    cout << "RIGHT ARROW = Move Right or D \n";
+    cout << "DOWN ARROW  = Move Down or S \n";
+    cout << "UP ARROW    = Rotate or W  \n";
+    cout << "SPACE       = Hard Drop or SPACEBAR \n";
     cout << "Q           = Quit\n\n";
 }
 
@@ -987,7 +987,7 @@ int main()
             break;
         }
 
-        if (is_key_pressed(263))
+        if (is_key_pressed(263)||is_key_pressed('A'))
         {
             if (isValidMove(pieceX - 1, pieceY))
             {
@@ -995,7 +995,7 @@ int main()
             }
         }
 
-        if (is_key_pressed(262))
+        if (is_key_pressed(262)||is_key_pressed('D'))
         {
             if (isValidMove(pieceX + 1, pieceY))
             {
@@ -1003,12 +1003,12 @@ int main()
             }
         }
 
-        if (is_key_pressed(265))
+        if (is_key_pressed(265)||is_key_pressed('W'))
         {
             rotatePiece(pieceX, pieceY);
         }
 
-        if (is_key_pressed(264))
+        if (is_key_pressed(264)||is_key_pressed('S'))
         {
             if (isValidMove(pieceX, pieceY + 1))
             {
@@ -1022,7 +1022,7 @@ int main()
             lastTime = currentTime;
         }
 
-        if (is_key_pressed(32))
+        if (is_key_pressed(32)||is_key_pressed(' '))
         {
             hardDrop();
             lastTime = currentTime;
