@@ -1,3 +1,5 @@
+#if 0
+// Superseded duplicate implementation.
 // BSCS26120
 #include <iostream>
 #include <cstdlib>
@@ -117,7 +119,8 @@ void drawBoard()
 
 void newPiece()
 {
-    shape = rand() % 7;
+    shape = nextShape;
+    nextShape = rand() % 7;
 
     int i = 0;
 
@@ -130,13 +133,18 @@ void newPiece()
             currentPiece[i][j] = gameShapes[shape][i][j];
             j++;
         }
+
         i++;
     }
 
     pieceX = 3;
     pieceY = 0;
-}
 
+    if (!isValidMove(pieceX, pieceY))
+    {
+        gameOver = true;
+    }
+}
 void menu()
 {
     cout << "\n===== TETRIS =====\n";
@@ -339,6 +347,7 @@ int main()
     
      if (is_key_pressed(264)||is_key_pressed('R'))
         {
+
             if (isValidMove(pieceX, pieceY + 1, currentPiece))
             {
                 pieceY++;
@@ -377,6 +386,8 @@ int main()
 }
 
 
+
+#endif
 
 // BSCS26120
 
@@ -897,7 +908,7 @@ void clearLines()
 void newPiece()
 {
     shape = nextShape;
-    nextShape = rand() % 8;
+    nextShape = rand() % 7;
 
     int i = 0;
 
