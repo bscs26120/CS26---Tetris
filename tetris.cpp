@@ -505,13 +505,16 @@ void clearLines()
                 col++;
             }
 
-            score += 100;
+            score += 25;
             row++;
         }
 
         row--;
     }
+}
 
+void updateLevel()
+{
     level = score / 500 + 1;
 }
 
@@ -547,7 +550,9 @@ void newPiece()
 void lockPiece()
 {
     savePiece();
+    score += 25;
     clearLines();
+    updateLevel();
     newPiece();
 
     cout << "Score: " << score << endl;
