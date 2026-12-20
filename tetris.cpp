@@ -1,6 +1,3 @@
-
-// BSCS26120
-
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -19,13 +16,17 @@ int board[gridRows][gridCols] = {};
 
 int score = 0;
 int level = 1;
+int linesCleared = 0;
 int shape = 0;
 int nextShape = 0;
+int shapeBag[7] = {0, 1, 2, 3, 4, 5, 6};
+int bagCount = 7;
 
 int pieceX = 3;
 int pieceY = 0;
 
 bool gameOver = false;
+bool paused = false;
 
 int colors[7][3] = {
     {245, 210, 75},
@@ -97,15 +98,57 @@ void drawRect(int x, int y, int w, int h, int r, int g, int b)
 
 int getLetter(char ch, int row)
 {
+    if (ch == 'A')
+    {
+        int p[7] = {14, 17, 17, 31, 17, 17, 17};
+        return p[row];
+    }
+
+    if (ch == 'P')
+    {
+        int p[7] = {30, 17, 17, 30, 16, 16, 16};
+        return p[row];
+    }
+
+    if (ch == 'U')
+    {
+        int p[7] = {17, 17, 17, 17, 17, 17, 14};
+        return p[row];
+    }
+
+    if (ch == 'D')
+    {
+        int p[7] = {30, 17, 17, 17, 17, 17, 30};
+        return p[row];
+    }
+
+    if (ch == 'G')
+    {
+        int p[7] = {15, 16, 16, 19, 17, 17, 15};
+        return p[row];
+    }
+
+    if (ch == 'I')
+    {
+        int p[7] = {31, 4, 4, 4, 4, 4, 31};
+        return p[row];
+    }
+
+    if (ch == 'Y')
+    {
+        int p[7] = {17, 17, 10, 4, 4, 4, 4};
+        return p[row];
+    }
+
     if (ch == 'S')
     {
-        int p[7] = {31, 16, 16, 31, 1, 1, 31};
+        int p[7] = {15, 16, 16, 14, 1, 1, 30};
         return p[row];
     }
 
     if (ch == 'C')
     {
-        int p[7] = {31, 1, 1, 1, 1, 1, 31};
+        int p[7] = {15, 16, 16, 16, 16, 16, 15};
         return p[row];
     }
 
@@ -123,7 +166,7 @@ int getLetter(char ch, int row)
 
     if (ch == 'E')
     {
-        int p[7] = {31, 1, 1, 31, 1, 1, 31};
+        int p[7] = {31, 16, 16, 30, 16, 16, 31};
         return p[row];
     }
 
@@ -147,7 +190,7 @@ int getLetter(char ch, int row)
 
     if (ch == 'L')
     {
-        int p[7] = {1, 1, 1, 1, 1, 1, 31};
+        int p[7] = {16, 16, 16, 16, 16, 16, 31};
         return p[row];
     }
 
@@ -210,6 +253,31 @@ void drawText(const char text[], int x, int y)
     }
 }
 
+int textWidth(const char text[])
+{
+    int width = 0;
+    int i = 0;
+
+    while (text[i] != '\0')
+    {
+        width += 12;
+        i++;
+    }
+
+    if (i > 0)
+    {
+        width -= 2;
+    }
+
+    return width;
+}
+
+void drawCenteredText(const char text[], int centerX, int y)
+{
+    int width = textWidth(text);
+    drawText(text, centerX - width / 2, y);
+}
+
 void drawNumber(int number, int x, int y)
 {
     int digitArray[10] = {};
@@ -258,6 +326,26 @@ void drawNumber(int number, int x, int y)
     }
 }
 
+void drawCenteredNumber(int number, int centerX, int y)
+{
+    int digitCount = 1;
+    int value = number;
+
+    if (value < 0)
+    {
+        value = 0;
+    }
+
+    while (value >= 10)
+    {
+        digitCount++;
+        value /= 10;
+    }
+
+    int width = digitCount * 20 - 5;
+    drawNumber(number, centerX - width / 2, y);
+}
+
 void drawShape(int piece[4][4], int x, int y, int color)
 {
     int row = 0;
@@ -283,13 +371,23 @@ void drawShape(int piece[4][4], int x, int y, int color)
 void drawGameInfo()
 {
     int panelX = gridCols * cellSize + 10;
+    int panelWidth = 150;
+    int boxX = panelX + 15;
+    int boxWidth = panelWidth - 30;
+    int centerX = panelX + panelWidth / 2;
 
-    drawRect(panelX, 0, 160, img.H, 27, 33, 48);
+    drawRect(panelX, 0, panelWidth, img.H, 27, 33, 48);
 
-    drawText("NEXT", panelX + 48, 20);
+    drawCenteredText("NEXT", centerX, 20);
 
-    drawRect(panelX + 15, 45, 130, 115, 43, 51, 68);
+    drawRect(boxX, 45, boxWidth, 115, 43, 51, 68);
 
+    int previewSize = 18;
+    int previewGap = 4;
+    int previewMinRow = 4;
+    int previewMaxRow = -1;
+    int previewMinCol = 4;
+    int previewMaxCol = -1;
     int row = 0;
 
     while (row < 4)
@@ -300,7 +398,22 @@ void drawGameInfo()
         {
             if (gameShapes[nextShape][row][col] == 1)
             {
-                drawRect( panelX + 32 + col * 22, 62 + row * 22, 18, 18, colors[nextShape][0], colors[nextShape][1], colors[nextShape][2] );
+                if (row < previewMinRow)
+                {
+                    previewMinRow = row;
+                }
+                if (row > previewMaxRow)
+                {
+                    previewMaxRow = row;
+                }
+                if (col < previewMinCol)
+                {
+                    previewMinCol = col;
+                }
+                if (col > previewMaxCol)
+                {
+                    previewMaxCol = col;
+                }
             }
 
             col++;
@@ -309,13 +422,65 @@ void drawGameInfo()
         row++;
     }
 
-    drawRect(panelX + 15, 180, 130, 85, 43, 51, 68);
-    drawText("SCORE", panelX + 48, 190);
-    drawNumber(score, panelX + 45, 225);
+    if (previewMaxRow >= previewMinRow && previewMaxCol >= previewMinCol)
+    {
+        int previewWidth = (previewMaxCol - previewMinCol + 1) * previewSize
+                         + (previewMaxCol - previewMinCol) * previewGap;
+        int previewHeight = (previewMaxRow - previewMinRow + 1) * previewSize
+                          + (previewMaxRow - previewMinRow) * previewGap;
+        int previewX = boxX + (boxWidth - previewWidth) / 2;
+        int previewY = 55 + (95 - previewHeight) / 2;
 
-    drawRect(panelX + 15, 285, 130, 85, 43, 51, 68);
-    drawText("LEVEL", panelX + 48, 295);
-    drawNumber(level, panelX + 65, 330);
+        row = previewMinRow;
+        while (row <= previewMaxRow)
+        {
+            int col = previewMinCol;
+
+            while (col <= previewMaxCol)
+            {
+                if (gameShapes[nextShape][row][col] == 1)
+                {
+                    drawRect(
+                        previewX + (col - previewMinCol) * (previewSize + previewGap),
+                        previewY + (row - previewMinRow) * (previewSize + previewGap),
+                        previewSize,
+                        previewSize,
+                        colors[nextShape][0],
+                        colors[nextShape][1],
+                        colors[nextShape][2]
+                    );
+                }
+
+                col++;
+            }
+
+            row++;
+        }
+    }
+
+    drawRect(boxX, 180, boxWidth, 85, 43, 51, 68);
+    drawCenteredText("SCORE", centerX, 190);
+    drawCenteredNumber(score, centerX, 225);
+
+    drawRect(boxX, 275, boxWidth, 85, 43, 51, 68);
+    drawCenteredText("LEVEL", centerX, 285);
+    drawCenteredNumber(level, centerX, 320);
+
+    drawRect(boxX, 370, boxWidth, 85, 43, 51, 68);
+    drawCenteredText("LINES", centerX, 380);
+    drawCenteredNumber(linesCleared, centerX, 415);
+
+    drawRect(boxX, 465, boxWidth, 85, 43, 51, 68);
+    drawCenteredText("STATUS", centerX, 475);
+
+    if (paused)
+    {
+        drawCenteredText("PAUSED", centerX, 510);
+    }
+    else
+    {
+        drawCenteredText("PLAYING", centerX, 510);
+    }
 }
 
 void drawBoard()
@@ -397,6 +562,9 @@ bool isValidMove(int x, int y, int piece[4][4] = currentPiece)
 void rotatePiece(int x, int y)
 {
     int temp[4][4] = {};
+    int kickX[7] = {0, -1, -2, 1, 2, 0, 0};
+    int kickY[7] = {0, 0, 0, 0, 0, -1, -2};
+    int kickIndex = 0;
 
     int i = 0;
 
@@ -413,22 +581,32 @@ void rotatePiece(int x, int y)
         i++;
     }
 
-    if (isValidMove(x, y, temp))
+    while (kickIndex < 7)
     {
-        i = 0;
-
-        while (i < 4)
+        if (isValidMove(x + kickX[kickIndex], y + kickY[kickIndex], temp))
         {
-            int j = 0;
+            pieceX = x + kickX[kickIndex];
+            pieceY = y + kickY[kickIndex];
 
-            while (j < 4)
+            i = 0;
+
+            while (i < 4)
             {
-                currentPiece[i][j] = temp[i][j];
-                j++;
+                int j = 0;
+
+                while (j < 4)
+                {
+                    currentPiece[i][j] = temp[i][j];
+                    j++;
+                }
+
+                i++;
             }
 
-            i++;
+            break;
         }
+
+        kickIndex++;
     }
 }
 
@@ -463,6 +641,7 @@ void savePiece()
 void clearLines()
 {
     int row = gridRows - 1;
+    int clearedLines = 0;
 
     while (row >= 0)
     {
@@ -505,23 +684,65 @@ void clearLines()
                 col++;
             }
 
-            score += 25;
+            clearedLines++;
+            linesCleared++;
             row++;
         }
 
         row--;
     }
+
+    while (clearedLines > 0)
+    {
+        score += 25;
+        clearedLines--;
+    }
 }
 
 void updateLevel()
 {
-    level = score / 500 + 1;
+    level = 1;
+    int requiredLines = 30;
+
+    while (linesCleared >= requiredLines)
+    {
+        level++;
+        requiredLines += 10;
+    }
+}
+
+int randomShape()
+{
+    if (bagCount == 0)
+    {
+        int i = 0;
+
+        while (i < 7)
+        {
+            shapeBag[i] = i;
+            i++;
+        }
+
+        bagCount = 7;
+    }
+
+    int index = rand() % bagCount;
+    int next = shapeBag[index];
+    bagCount--;
+
+    while (index < bagCount)
+    {
+        shapeBag[index] = shapeBag[index + 1];
+        index++;
+    }
+
+    return next;
 }
 
 void newPiece()
 {
     shape = nextShape;
-    nextShape = rand() % 7;
+    nextShape = randomShape();
 
     int i = 0;
 
@@ -550,7 +771,6 @@ void newPiece()
 void lockPiece()
 {
     savePiece();
-    score += 25;
     clearLines();
     updateLevel();
     newPiece();
@@ -563,8 +783,10 @@ void hardDrop()
     while (isValidMove(pieceX, pieceY + 1))
     {
         pieceY++;
+        score += 5;
     }
 
+    updateLevel();
     lockPiece();
 }
 
@@ -576,6 +798,7 @@ void menu()
     cout << "DOWN ARROW  = Move Down or S \n";
     cout << "UP ARROW    = Rotate or W  \n";
     cout << "SPACE       = Hard Drop or SPACEBAR \n";
+    cout << "P           = Pause or Resume \n";
     cout << "Q           = Quit\n\n";
 }
 
@@ -588,7 +811,7 @@ int main()
 
     menu();
 
-    nextShape = rand() % 7;
+    nextShape = randomShape();
     newPiece();
 
     double lastTime = 0.0;
@@ -602,7 +825,12 @@ int main()
             break;
         }
 
-        if (is_key_pressed(263)||is_key_pressed('A'))
+        if (is_key_pressed('P'))
+        {
+            paused = !paused;
+        }
+
+        if ((is_key_pressed(263)||is_key_pressed('A')) && !paused)
         {
             if (isValidMove(pieceX - 1, pieceY))
             {
@@ -610,7 +838,7 @@ int main()
             }
         }
 
-        if (is_key_pressed(262)||is_key_pressed('D'))
+        if ((is_key_pressed(262)||is_key_pressed('D')) && !paused)
         {
             if (isValidMove(pieceX + 1, pieceY))
             {
@@ -618,16 +846,18 @@ int main()
             }
         }
 
-        if (is_key_pressed(265)||is_key_pressed('W'))
+        if ((is_key_pressed(265)||is_key_pressed('W')) && !paused)
         {
             rotatePiece(pieceX, pieceY);
         }
 
-        if (is_key_pressed(264)||is_key_pressed('S'))
+        if ((is_key_pressed(264)||is_key_pressed('S')) && !paused)
         {
             if (isValidMove(pieceX, pieceY + 1))
             {
                 pieceY++;
+                score += 5;
+                updateLevel();
             }
             else
             {
@@ -637,24 +867,26 @@ int main()
             lastTime = currentTime;
         }
 
-        if (is_key_pressed(32)||is_key_pressed(' '))
+        if ((is_key_pressed(32)||is_key_pressed(' ')) && !paused)
         {
             hardDrop();
             lastTime = currentTime;
         }
 
-        double fallSpeed = 0.8- (level - 1) * 0.08;
+        double fallSpeed = 0.5 - (level - 1) * 0.1;
 
-        if (fallSpeed < 0.1)
+        if (fallSpeed < 0.05)
         {
-            fallSpeed = 0.1;
+            fallSpeed = 0.05;
         }
 
-        if (currentTime - lastTime >= fallSpeed && !gameOver)
+        if (currentTime - lastTime >= fallSpeed && !gameOver && !paused)
         {
             if (isValidMove(pieceX, pieceY + 1))
             {
                 pieceY++;
+                score += 5;
+                updateLevel();
             }
             else
             {
