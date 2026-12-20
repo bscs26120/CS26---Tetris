@@ -9,13 +9,7 @@ struct Picture {
 };
 
 
-void setPixel(int x, int y, int r, int g, int b);
-void drawRect(int x, int y, int w, int h, int r, int g, int b);
-void clearPicture();
-void drawBoard();
-/*
-
-display() in helper.h shows a Picture in the window. Everything you want on the
+/*display() in helper.h shows a Picture in the window. Everything you want on the
 screen (the board, the falling pieces, the score, ...) must be drawn into a
 Picture by your own code.
 

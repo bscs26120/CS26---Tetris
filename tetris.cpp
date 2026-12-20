@@ -1,6 +1,4 @@
-
 // BSCS26120
-
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -99,13 +97,13 @@ int getLetter(char ch, int row)
 {
     if (ch == 'S')
     {
-        int p[7] = {31, 16, 16, 31, 1, 1, 31};
+        int p[7] = {15, 16, 16, 14, 1, 1, 30};
         return p[row];
     }
 
     if (ch == 'C')
     {
-        int p[7] = {31, 1, 1, 1, 1, 1, 31};
+        int p[7] = {15, 16, 16, 16, 16, 16, 15};
         return p[row];
     }
 
@@ -123,7 +121,7 @@ int getLetter(char ch, int row)
 
     if (ch == 'E')
     {
-        int p[7] = {31, 1, 1, 31, 1, 1, 31};
+        int p[7] = {31, 16, 16, 30, 16, 16, 31};
         return p[row];
     }
 
@@ -147,7 +145,7 @@ int getLetter(char ch, int row)
 
     if (ch == 'L')
     {
-        int p[7] = {1, 1, 1, 1, 1, 1, 31};
+        int p[7] = {16, 16, 16, 16, 16, 16, 31};
         return p[row];
     }
 
@@ -210,6 +208,31 @@ void drawText(const char text[], int x, int y)
     }
 }
 
+int textWidth(const char text[])
+{
+    int width = 0;
+    int i = 0;
+
+    while (text[i] != '\0')
+    {
+        width += 12;
+        i++;
+    }
+
+    if (i > 0)
+    {
+        width -= 2;
+    }
+
+    return width;
+}
+
+void drawCenteredText(const char text[], int centerX, int y)
+{
+    int width = textWidth(text);
+    drawText(text, centerX - width / 2, y);
+}
+
 void drawNumber(int number, int x, int y)
 {
     int digitArray[10] = {};
@@ -258,6 +281,26 @@ void drawNumber(int number, int x, int y)
     }
 }
 
+void drawCenteredNumber(int number, int centerX, int y)
+{
+    int digitCount = 1;
+    int value = number;
+
+    if (value < 0)
+    {
+        value = 0;
+    }
+
+    while (value >= 10)
+    {
+        digitCount++;
+        value /= 10;
+    }
+
+    int width = digitCount * 20 - 5;
+    drawNumber(number, centerX - width / 2, y);
+}
+
 void drawShape(int piece[4][4], int x, int y, int color)
 {
     int row = 0;
@@ -283,13 +326,23 @@ void drawShape(int piece[4][4], int x, int y, int color)
 void drawGameInfo()
 {
     int panelX = gridCols * cellSize + 10;
+    int panelWidth = 150;
+    int boxX = panelX + 15;
+    int boxWidth = panelWidth - 30;
+    int centerX = panelX + panelWidth / 2;
 
-    drawRect(panelX, 0, 160, img.H, 27, 33, 48);
+    drawRect(panelX, 0, panelWidth, img.H, 27, 33, 48);
 
-    drawText("NEXT", panelX + 48, 20);
+    drawCenteredText("NEXT", centerX, 20);
 
-    drawRect(panelX + 15, 45, 130, 115, 43, 51, 68);
+    drawRect(boxX, 45, boxWidth, 115, 43, 51, 68);
 
+    int previewSize = 18;
+    int previewGap = 4;
+    int previewMinRow = 4;
+    int previewMaxRow = -1;
+    int previewMinCol = 4;
+    int previewMaxCol = -1;
     int row = 0;
 
     while (row < 4)
@@ -300,7 +353,22 @@ void drawGameInfo()
         {
             if (gameShapes[nextShape][row][col] == 1)
             {
-                drawRect( panelX + 32 + col * 22, 62 + row * 22, 18, 18, colors[nextShape][0], colors[nextShape][1], colors[nextShape][2] );
+                if (row < previewMinRow)
+                {
+                    previewMinRow = row;
+                }
+                if (row > previewMaxRow)
+                {
+                    previewMaxRow = row;
+                }
+                if (col < previewMinCol)
+                {
+                    previewMinCol = col;
+                }
+                if (col > previewMaxCol)
+                {
+                    previewMaxCol = col;
+                }
             }
 
             col++;
@@ -309,13 +377,49 @@ void drawGameInfo()
         row++;
     }
 
-    drawRect(panelX + 15, 180, 130, 85, 43, 51, 68);
-    drawText("SCORE", panelX + 48, 190);
-    drawNumber(score, panelX + 45, 225);
+    if (previewMaxRow >= previewMinRow && previewMaxCol >= previewMinCol)
+    {
+        int previewWidth = (previewMaxCol - previewMinCol + 1) * previewSize
+                         + (previewMaxCol - previewMinCol) * previewGap;
+        int previewHeight = (previewMaxRow - previewMinRow + 1) * previewSize
+                          + (previewMaxRow - previewMinRow) * previewGap;
+        int previewX = boxX + (boxWidth - previewWidth) / 2;
+        int previewY = 55 + (95 - previewHeight) / 2;
 
-    drawRect(panelX + 15, 285, 130, 85, 43, 51, 68);
-    drawText("LEVEL", panelX + 48, 295);
-    drawNumber(level, panelX + 65, 330);
+        row = previewMinRow;
+        while (row <= previewMaxRow)
+        {
+            int col = previewMinCol;
+
+            while (col <= previewMaxCol)
+            {
+                if (gameShapes[nextShape][row][col] == 1)
+                {
+                    drawRect(
+                        previewX + (col - previewMinCol) * (previewSize + previewGap),
+                        previewY + (row - previewMinRow) * (previewSize + previewGap),
+                        previewSize,
+                        previewSize,
+                        colors[nextShape][0],
+                        colors[nextShape][1],
+                        colors[nextShape][2]
+                    );
+                }
+
+                col++;
+            }
+
+            row++;
+        }
+    }
+
+    drawRect(boxX, 180, boxWidth, 85, 43, 51, 68);
+    drawCenteredText("SCORE", centerX, 190);
+    drawCenteredNumber(score, centerX, 225);
+
+    drawRect(boxX, 275, boxWidth, 85, 43, 51, 68);
+    drawCenteredText("LEVEL", centerX, 285);
+    drawCenteredNumber(level, centerX, 320);
 }
 
 void drawBoard()
@@ -374,7 +478,7 @@ bool isValidMove(int x, int y, int piece[4][4] = currentPiece)
                 int newRow = y + i;
                 int newCol = x + j;
 
-                if (newCol < 0 || newCol >= gridCols || newRow >= gridRows)
+                if (newCol < 0 || newCol >= gridCols || newRow < 0 || newRow >= gridRows)
                 {
                     return false;
                 }
@@ -413,22 +517,47 @@ void rotatePiece(int x, int y)
         i++;
     }
 
-    if (isValidMove(x, y, temp))
+    int kickX[5] = {0, -1, 1, -2, 2};
+    int kickY[2] = {0, -1};
+    int kickIndex = 0;
+    int verticalIndex = 0;
+    bool rotated = false;
+
+    while (verticalIndex < 2 && !rotated)
     {
-        i = 0;
+        kickIndex = 0;
 
-        while (i < 4)
+        while (kickIndex < 5 && !rotated)
         {
-            int j = 0;
+            int newX = x + kickX[kickIndex];
+            int newY = y + kickY[verticalIndex];
 
-            while (j < 4)
+            if (isValidMove(newX, newY, temp))
             {
-                currentPiece[i][j] = temp[i][j];
-                j++;
+                i = 0;
+
+                while (i < 4)
+                {
+                    int j = 0;
+
+                    while (j < 4)
+                    {
+                        currentPiece[i][j] = temp[i][j];
+                        j++;
+                    }
+
+                    i++;
+                }
+
+                pieceX = newX;
+                pieceY = newY;
+                rotated = true;
             }
 
-            i++;
+            kickIndex++;
         }
+
+        verticalIndex++;
     }
 }
 
@@ -505,13 +634,16 @@ void clearLines()
                 col++;
             }
 
-            score += 100;
+            score += 25;
             row++;
         }
 
         row--;
     }
+}
 
+void updateLevel()
+{
     level = score / 500 + 1;
 }
 
@@ -547,7 +679,9 @@ void newPiece()
 void lockPiece()
 {
     savePiece();
+    score += 25;
     clearLines();
+    updateLevel();
     newPiece();
 
     cout << "Score: " << score << endl;
